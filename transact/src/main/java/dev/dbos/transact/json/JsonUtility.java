@@ -1,31 +1,25 @@
 package dev.dbos.transact.json;
 
-import java.io.IOException;
 import java.io.InputStream;
-import java.io.UncheckedIOException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Type;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 public final class JsonUtility {
 
-  public static final ObjectMapper MAPPER =
-      new ObjectMapper()
-          .registerModule(new JavaTimeModule())
-          .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+  public static final ObjectMapper MAPPER = new JsonMapper();
 
   private JsonUtility() {}
 
   public static String toJson(Object obj) {
     try {
       return MAPPER.writeValueAsString(obj);
-    } catch (JsonProcessingException e) {
+    } catch (JacksonException e) {
       throw new JsonRuntimeException(e);
     }
   }
@@ -33,7 +27,7 @@ public final class JsonUtility {
   public static <T> T fromJson(String content, Class<T> valueType) {
     try {
       return MAPPER.readValue(content, valueType);
-    } catch (JsonProcessingException e) {
+    } catch (JacksonException e) {
       throw new JsonRuntimeException(e);
     }
   }
@@ -41,16 +35,16 @@ public final class JsonUtility {
   public static <T> T fromJson(InputStream in, Class<T> valueType) {
     try {
       return MAPPER.readValue(in, valueType);
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
+    } catch (JacksonException e) {
+      throw new JsonRuntimeException(e);
     }
   }
 
   public static <T> T fromJson(InputStream in, TypeReference<T> valueType) {
     try {
       return MAPPER.readValue(in, valueType);
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
+    } catch (JacksonException e) {
+      throw new JsonRuntimeException(e);
     }
   }
 

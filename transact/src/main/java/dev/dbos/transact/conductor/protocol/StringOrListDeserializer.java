@@ -1,25 +1,24 @@
 package dev.dbos.transact.conductor.protocol;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
 
-public class StringOrListDeserializer extends JsonDeserializer<List<String>> {
+public class StringOrListDeserializer extends ValueDeserializer<List<String>> {
   @Override
-  public List<String> deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
-    JsonNode node = p.getCodec().readTree(p);
+  public List<String> deserialize(JsonParser p, DeserializationContext ctxt) {
+    JsonNode node = p.objectReadContext().readTree(p);
     List<String> result = new ArrayList<>();
     if (node.isArray()) {
       for (JsonNode element : node) {
-        result.add(element.asText());
+        result.add(element.asString());
       }
-    } else if (node.isTextual()) {
-      result.add(node.asText());
+    } else if (node.isString()) {
+      result.add(node.asString());
     }
     return result;
   }

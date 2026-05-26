@@ -24,17 +24,18 @@ import java.util.Arrays;
 import java.util.Objects;
 import java.util.UUID;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zaxxer.hikari.HikariDataSource;
 import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.postgresql.util.PSQLException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 public class PgSqlClientTest {
 
-  private static final ObjectMapper MAPPER = new ObjectMapper();
+  private static final ObjectMapper MAPPER = new JsonMapper();
 
   @AutoClose final PgContainer pgContainer = new PgContainer();
 
@@ -191,7 +192,7 @@ public class PgSqlClientTest {
                 o -> {
                   try {
                     return MAPPER.writeValueAsString(o);
-                  } catch (JsonProcessingException e) {
+                  } catch (JacksonException e) {
                     throw new RuntimeException(e);
                   }
                 })
@@ -241,7 +242,7 @@ public class PgSqlClientTest {
   }
 
   void sendMessage(String destinationId, Object message, String topic, String idempotencyKey)
-      throws SQLException, JsonProcessingException {
+      throws SQLException, JacksonException {
     String jsonMessage = MAPPER.writeValueAsString(Objects.requireNonNull(message));
 
     var sql = "SELECT dbos.send_message(?, ?::json, ?, ?)";

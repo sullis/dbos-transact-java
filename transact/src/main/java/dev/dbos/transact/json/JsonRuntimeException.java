@@ -1,9 +1,9 @@
 package dev.dbos.transact.json;
 
-import java.io.IOException;
+import tools.jackson.core.JacksonException;
 
 public class JsonRuntimeException extends RuntimeException {
-  public JsonRuntimeException(IOException cause) {
+  public JsonRuntimeException(JacksonException cause) {
     super(cause.getMessage(), cause);
     setStackTrace(cause.getStackTrace());
     for (var suppressed : cause.getSuppressed()) {

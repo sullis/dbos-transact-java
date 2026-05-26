@@ -1,13 +1,14 @@
 package dev.dbos.transact.json;
 
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
-import com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DefaultTyping;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
+import tools.jackson.databind.jsontype.PolymorphicTypeValidator;
+import tools.jackson.databind.jsontype.impl.DefaultTypeResolverBuilder;
 
 /**
  * Native Java serializer using Jackson with type information. This is the default serializer for
@@ -25,20 +26,15 @@ public class DBOSJavaSerializer implements DBOSSerializer {
     PolymorphicTypeValidator ptv =
         BasicPolymorphicTypeValidator.builder().allowIfBaseType(Object.class).build();
     var typer =
-        new ObjectMapper.DefaultTypeResolverBuilder(ObjectMapper.DefaultTyping.NON_FINAL, ptv) {
+        new DefaultTypeResolverBuilder(
+            ptv, DefaultTyping.NON_FINAL, JsonTypeInfo.As.PROPERTY, JsonTypeInfo.Id.CLASS, null) {
           @Override
           public boolean useForType(JavaType t) {
             return !t.isPrimitive();
           }
         };
-    typer.init(JsonTypeInfo.Id.CLASS, null);
-    typer.inclusion(JsonTypeInfo.As.PROPERTY);
 
-    this.mapper =
-        new ObjectMapper()
-            .setDefaultTyping(typer)
-            .registerModule(new JavaTimeModule())
-            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+    this.mapper = JsonMapper.builder().setDefaultTyping(typer).build();
   }
 
   @Override
@@ -50,7 +46,7 @@ public class DBOSJavaSerializer implements DBOSSerializer {
   public String serialize(Object value) {
     try {
       return mapper.writeValueAsString(value);
-    } catch (JsonProcessingException e) {
+    } catch (JacksonException e) {
       throw new JsonRuntimeException(e);
     }
   }
@@ -62,7 +58,7 @@ public class DBOSJavaSerializer implements DBOSSerializer {
     }
     try {
       return mapper.readValue(text, Object.class);
-    } catch (JsonProcessingException e) {
+    } catch (JacksonException e) {
       throw new JsonRuntimeException(e);
     }
   }
@@ -84,7 +80,7 @@ public class DBOSJavaSerializer implements DBOSSerializer {
     try {
       var wt = mapper.readValue(text, WireThrowable.class);
       return wt.toThrowable();
-    } catch (JsonProcessingException e) {
+    } catch (JacksonException e) {
       throw new JsonRuntimeException(e);
     }
   }

@@ -48,16 +48,14 @@ import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 
-import com.fasterxml.jackson.core.JsonFactory;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonToken;
-import com.fasterxml.jackson.core.StreamReadConstraints;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonToken;
+import tools.jackson.core.StreamReadConstraints;
+import tools.jackson.core.json.JsonFactory;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 public class Conductor implements AutoCloseable {
 
@@ -117,12 +115,10 @@ public class Conductor implements AutoCloseable {
 
   static ObjectMapper buildObjectMapper() {
     return new ObjectMapper(
-            JsonFactory.builder()
-                .streamReadConstraints(
-                    StreamReadConstraints.builder().maxStringLength(1_000_000_000).build())
-                .build())
-        .registerModule(new JavaTimeModule())
-        .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        JsonFactory.builder()
+            .streamReadConstraints(
+                StreamReadConstraints.builder().maxStringLength(1_000_000_000).build())
+            .build());
   }
 
   // TODO: do we need the insecure connection?
@@ -1109,7 +1105,7 @@ public class Conductor implements AutoCloseable {
             TypeReference<List<ExportedWorkflow>> typeRef = new TypeReference<>() {};
             JsonToken token;
             while ((token = parser.nextToken()) != null && token != JsonToken.END_OBJECT) {
-              if (token != JsonToken.FIELD_NAME) {
+              if (token != JsonToken.PROPERTY_NAME) {
                 continue;
               }
               String fieldName = parser.currentName();
